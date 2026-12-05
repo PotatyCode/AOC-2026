@@ -1,81 +1,75 @@
-#include <cstdlib>
+#include <array>
 #include <fstream>
 #include <iostream>
 #include <string>
-#include <utility>
 #include <vector>
-bool isSquare(const std::pair<int, int> &pos, int n);
-std::vector<int> allTreesOnRow(int row);
-std::vector<std::string> parse_file(const std::string &path);
-std::vector<int> distPerTree(int n, const std::vector<int> &treeLocations);
-std::vector<int> checkDistances(std::pair<int, int> &pos,
-                                const std::vector<int> &distances);
-std::vector<std::string> code = parse_file("input.txt");
-
+struct Vector {
+  int row;
+  int collumn;
+};
+std::vector<std::string> parseFile(const std::string &input);
+std::vector<Vector> treePositions();
+std::vector<Vector> treeDistances(std::vector<Vector> treePos, int treeId);
+std::vector<std::string> code = parseFile("input.txt");
 int main() {
-  int squareCount = 0;
-  for (int row = 0; row < code.size(); row++) {
-    std::vector<int> treeLocations = allTreesOnRow(row);
-    for (int j = 0; j < treeLocations.size(); j++) {
-      std::pair<int, int> pos = {row, treeLocations[j]};
-      std::vector<int> distances = distPerTree(j, treeLocations);
-      std::vector<int> workingDistances = checkDistances(pos, distances);
-      squareCount += workingDistances.size();
+  int square_count = 0;
+  std::vector<Vector> trees = treePositions();
+  std::vector<std::array<Vector, 4>> knownSquares;
+  for (int i = 0; i < trees.size(); i++) {
+    Vector currentTree = trees[i];
+    std::vector<Vector> distances = treeDistances(trees, i);
+    for (const Vector &distance : distances) {
+
+      Vector point1 = {.row = currentTree.row + distance.collumn,
+                       .collumn = currentTree.collumn - distance.row};
+      Vector point2 = {.row = currentTree.row + distance.collumn + distance.row,
+                       .collumn = currentTree.collumn - distance.row +
+                                  distance.collumn};
+      if (point1.row > code.size() or point2.row > code.size() or
+          point1.collumn > code[i].size() or point2.collumn > code[i].size()) {
+        continue;
+      }
+      if (code[point1.row][point1.collumn] == '#' and
+          code[point2.row][point2.collumn] == '#') {
+        std::array<Vector, 3> square = {currentTree, point1, point2};
+        square_count++;
+        continue;
+      }
     }
   }
-  std::cout << squareCount;
+  std::cout << square_count;
 }
 
-std::vector<std::string> parse_file(const std::string &path) {
-  std::ifstream file(path);
-  std::string line;
+std::vector<std::string> parseFile(const std::string &input) {
   std::vector<std::string> code;
-
-  if (!file)
-    return {"failed to parse"};
+  std::ifstream file(input);
+  std::string line;
   while (std::getline(file, line)) {
-    code.emplace_back(line);
+    code.push_back(line);
   }
-
-  std::cout << "parsed file" << std::endl;
   return code;
 }
-std::vector<int> allTreesOnRow(int row) {
-  std::vector<int> treeLocations;
-  for (int i = 0; i < code[row].size(); i++) {
-    if (code[row][i] == '#') {
-      treeLocations.push_back(i);
+// Returns a vector of all tree positions
+std::vector<Vector> treePositions() {
+  std::vector<Vector> finalTreePositions;
+  for (int row = 0; row < code.size(); row++) {
+    for (int collumn = 0; collumn < code[row].size(); collumn++) {
+      if (code[row][collumn] == '#') {
+        Vector pos = {.row = row, .collumn = collumn};
+        finalTreePositions.push_back(pos);
+      }
     }
   }
-  return treeLocations;
+  return finalTreePositions;
 }
-std::vector<int> distPerTree(int n, const std::vector<int> &treeLocations) {
-  std::vector<int> distances;
-  if (treeLocations.size() == 0) {
-    return distances;
-  }
-  for (int i = n + 1; i < treeLocations.size(); i++) {
-    distances.push_back(std::abs(treeLocations[i] - treeLocations[n]));
+// Returns a vector of all the distances to all other tree's for a given tree
+std::vector<Vector> treeDistances(std::vector<Vector> trees, int treeId) {
+  std::vector<Vector> distances;
+  distances.reserve(trees.size());
+  for (int i = treeId + 1; i < trees.size(); i++) {
+    Vector distance = {.row = trees[i].row - trees[treeId].row,
+                       .collumn = trees[i].collumn - trees[treeId].collumn};
+    distances.push_back(distance);
   }
   return distances;
-}
-std::vector<int> checkDistances(std::pair<int, int> &pos,
-                                const std::vector<int> &distances) {
-  std::vector<int> workingDistances;
-  for (int i = 0; i < distances.size(); i++) {
-    if (isSquare(pos, distances[i])) {
-      workingDistances.push_back(distances[i]);
-    }
-  }
-  return workingDistances;
-}
-bool isSquare(const std::pair<int, int> &pos, int n) {
-  if (pos.first + n >= code.size()) {
-    return false;
-  }
-  if (code[pos.first + n][pos.second] == '#' and
-      code[pos.first + n][pos.second + n] == '#') {
-    return true;
-  } else
-    return false;
 }
