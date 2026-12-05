@@ -4,7 +4,6 @@
 #include <iostream>
 #include <string>
 std::array<char, 6> colors = {'r', 'o', 'y', 'g', 'b', 'v'};
-std::array<int, 6> occurances = {0, 0, 0, 0, 0, 0};
 std::string parse_file(std::string path);
 std::string max_code(std::string code);
 int get_length(std::string code);
@@ -25,7 +24,7 @@ std::string parse_file(std::string path) {
   std::getline(file, code);
   return code;
 }
-int get_length(std::string code) {
+int get_length(const std::string &code) {
   int i = 0;
   for (const auto &color : code) {
     i++;
@@ -36,6 +35,7 @@ int get_length(std::string code) {
   return i;
 }
 std::string max_code(std::string code) {
+  std::array<int, 6> occurances = {0, 0, 0, 0, 0, 0};
   std::string new_code = "";
   for (int i = 0; i < 6; i++) {
     occurances[i] = std::count(code.begin(), code.end(), colors[i]);
