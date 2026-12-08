@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <array>
 #include <fstream>
 #include <iostream>
@@ -5,7 +6,10 @@
 #include <vector>
 struct Vector {
   int row;
-  int collumn;
+  int column;
+  bool operator==(const Vector &other) const {
+    return row == other.row && column == other.column;
+  }
 };
 std::vector<std::string> parseFile(const std::string &input);
 std::vector<Vector> treePositions();
@@ -18,22 +22,19 @@ int main() {
   for (int i = 0; i < trees.size(); i++) {
     Vector currentTree = trees[i];
     std::vector<Vector> distances = treeDistances(trees, i);
-    for (const Vector &distance : distances) {
+    for (int j = 0; j < distances.size(); j++) {
+      const Vector distance = distances[j];
 
-      Vector point1 = {.row = currentTree.row + distance.collumn,
-                       .collumn = currentTree.collumn - distance.row};
-      Vector point2 = {.row = currentTree.row + distance.collumn + distance.row,
-                       .collumn = currentTree.collumn - distance.row +
-                                  distance.collumn};
-      if (point1.row > code.size() or point2.row > code.size() or
-          point1.collumn > code[i].size() or point2.collumn > code[i].size()) {
-        continue;
-      }
-      if (code[point1.row][point1.collumn] == '#' and
-          code[point2.row][point2.collumn] == '#') {
-        std::array<Vector, 3> square = {currentTree, point1, point2};
+      const Vector vec1 = {.row = distance.column, .column = -distance.row};
+      const Vector vec2 = {.row = distance.column + distance.row,
+                           .column = -distance.row + distance.column};
+      if (std::find(distances.begin(), distances.end(), vec2) !=
+              distances.end() &&
+          std::find(distances.begin(), distances.end(), vec1) !=
+              distances.end()) {
         square_count++;
-        continue;
+        distances.erase(distances.begin() + j);
+        j--;
       }
     }
   }
@@ -55,7 +56,7 @@ std::vector<Vector> treePositions() {
   for (int row = 0; row < code.size(); row++) {
     for (int collumn = 0; collumn < code[row].size(); collumn++) {
       if (code[row][collumn] == '#') {
-        Vector pos = {.row = row, .collumn = collumn};
+        Vector pos = {.row = row, .column = collumn};
         finalTreePositions.push_back(pos);
       }
     }
@@ -68,7 +69,7 @@ std::vector<Vector> treeDistances(std::vector<Vector> trees, int treeId) {
   distances.reserve(trees.size());
   for (int i = treeId + 1; i < trees.size(); i++) {
     Vector distance = {.row = trees[i].row - trees[treeId].row,
-                       .collumn = trees[i].collumn - trees[treeId].collumn};
+                       .column = trees[i].column - trees[treeId].column};
     distances.push_back(distance);
   }
   return distances;
