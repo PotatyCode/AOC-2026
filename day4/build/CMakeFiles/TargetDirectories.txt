@@ -1,3 +1,0 @@
-/home/potatyman/AOC-2026/day4/build/CMakeFiles/main.dir
-/home/potatyman/AOC-2026/day4/build/CMakeFiles/edit_cache.dir
-/home/potatyman/AOC-2026/day4/build/CMakeFiles/rebuild_cache.dir
