@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/potatyman/AOC-2026/day4/build",
+  "command": "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/g++   -O0 -g3 -std=gnu++23 -Wall -Wextra -Wpedantic -o CMakeFiles/main.dir/main.cpp.o -c /home/potatyman/AOC-2026/day4/main.cpp",
+  "file": "/home/potatyman/AOC-2026/day4/main.cpp",
+  "output": "CMakeFiles/main.dir/main.cpp.o"
+}
+]

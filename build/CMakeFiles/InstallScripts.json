@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/potatyman/AOC-2026/build/cmake_install.cmake",
+		"/home/potatyman/AOC-2026/build/day1/cmake_install.cmake",
+		"/home/potatyman/AOC-2026/build/day3/cmake_install.cmake",
+		"/home/potatyman/AOC-2026/build/day4/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
